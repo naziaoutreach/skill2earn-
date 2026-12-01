@@ -1573,12 +1573,12 @@
 
         <div>
           <label class="text-xs font-semibold text-gray-300 block mb-1" id="lblLoginIdentifier">Email, Phone / WhatsApp ya Username:</label>
-          <input type="text" id="loginUsername" placeholder="03XX XXXXXXX, email ya username" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" required class="w-full bg-[#0B0F19] border border-gray-700 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-purple-500">
+          <input type="text" id="loginUsername" placeholder="03XX XXXXXXX, email ya username" autocomplete="off" required class="w-full bg-[#0B0F19] border border-gray-700 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-purple-500">
         </div>
         <div>
           <label class="text-xs font-semibold text-gray-300 block mb-1" id="lblLoginPassword">Password:</label>
           <div class="relative">
-            <input type="password" id="loginPassword" placeholder="Apna password likhein" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" required class="w-full bg-[#0B0F19] border border-gray-700 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-purple-500 pr-10">
+            <input type="password" id="loginPassword" placeholder="Apna password likhein" autocomplete="current-password" required class="w-full bg-[#0B0F19] border border-gray-700 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-purple-500 pr-10">
             <button type="button" onclick="togglePasswordVisibility('loginPassword', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white text-xs">
               <i class="fa-solid fa-eye"></i>
             </button>
@@ -1677,7 +1677,7 @@
 
     // Use sessionStorage so opening the app in a new tab or after closing always starts at Create Account
     let activeSession = (sessionStorage.getItem('practix_user_session') || '').trim();
-    if (activeSession.toLowerCase().includes('ali') || activeSession.toLowerCase().includes('demo')) {
+    if (['ali', 'test_ali', 'ali.khan@example.com', 'demo'].includes(activeSession.toLowerCase())) {
       sessionStorage.removeItem('practix_user_session');
       activeSession = '';
     }
@@ -2076,6 +2076,7 @@
       AUTH_FIELDS.forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
+        el.removeAttribute('readonly');
         el.dataset.userTyped = '';
         if (!el.dataset.typedHook) {
           el.addEventListener('input', () => { el.dataset.userTyped = '1'; });
@@ -2084,9 +2085,6 @@
         }
       });
       enforceBlankInputs();
-      [50, 150, 300, 600, 1000].forEach(ms => setTimeout(enforceBlankInputs, ms));
-      // Release readonly so mobile keyboards open on first tap
-      setTimeout(() => AUTH_FIELDS.forEach(id => { const el = document.getElementById(id); if (el) el.removeAttribute('readonly'); }), 1100);
     }
 
     // Auth Modal Controls

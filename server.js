@@ -1222,12 +1222,15 @@ app.post('/api/auth/login', async (req, res) => {
 
   if (!user) {
     // Try matching by name, email, or phone number in memory!
-    user = Object.values(db.users).find(u => 
-      (u.name && u.name.toLowerCase() === cleanUser) || 
-      (u.email && u.email.toLowerCase() === cleanUser) ||
-      (u.id && u.id.toLowerCase() === cleanUser) ||
-      (cleanDigits.length >= 7 && u.phone && (u.phone.replace(/[^0-9]/g, '') === cleanDigits || u.phone.replace(/[^0-9]/g, '').endsWith(cleanDigits) || cleanDigits.endsWith(u.phone.replace(/[^0-9]/g, ''))))
-    );
+    user = Object.values(db.users).find(u => {
+      const uDigits = (u.phone || '').replace(/[^0-9]/g, '');
+      return (
+        (u.name && u.name.toLowerCase() === cleanUser) ||
+        (u.email && u.email.toLowerCase() === cleanUser) ||
+        (u.id && u.id.toLowerCase() === cleanUser) ||
+        (cleanDigits.length >= 7 && uDigits.length >= 7 && (uDigits === cleanDigits || uDigits.endsWith(cleanDigits) || cleanDigits.endsWith(uDigits)))
+      );
+    });
   }
 
   // If not found in memory, query Supabase Cloud directly!
@@ -1267,13 +1270,15 @@ app.post('/api/auth/login', async (req, res) => {
             };
           }
 
+          const sDigits = studentPhone.replace(/[^0-9]/g, '');
           if (
             (studentName.toLowerCase() === cleanUser) ||
             (ru.email && ru.email.toLowerCase() === cleanUser) ||
             (ru.id && ru.id.toLowerCase() === cleanUser) ||
-            (cleanDigits.length >= 7 && (studentPhone.replace(/[^0-9]/g, '') === cleanDigits || studentPhone.replace(/[^0-9]/g, '').endsWith(cleanDigits) || cleanDigits.endsWith(studentPhone.replace(/[^0-9]/g, ''))))
+            (cleanDigits.length >= 7 && sDigits.length >= 7 && (sDigits === cleanDigits || sDigits.endsWith(cleanDigits) || cleanDigits.endsWith(sDigits)))
           ) {
             user = db.users[key];
+            try { fs.writeFileSync(DATA_FILE, JSON.stringify(db, null, 2)); } catch (e) {}
             break;
           }
         }
