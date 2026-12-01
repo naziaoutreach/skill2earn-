@@ -1560,6 +1560,10 @@
             <option value="Graphic Design">🎨 Complete Freelance Graphic Design Masterclass (30 Days)</option>
           </select>
         </div>
+        <div id="regErrorBox" class="hidden bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-semibold rounded-xl p-3 flex items-start gap-2">
+          <i class="fa-solid fa-triangle-exclamation text-rose-400 mt-0.5"></i>
+          <span class="flex-1"></span>
+        </div>
         <button type="submit" id="btnSubmitRegister" class="w-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white py-3 rounded-xl font-bold text-xs hover:opacity-95 transition shadow-lg shadow-purple-500/30">
           Account Banayein aur Shuru Karein →
         </button>
@@ -1583,6 +1587,10 @@
               <i class="fa-solid fa-eye"></i>
             </button>
           </div>
+        </div>
+        <div id="loginErrorBox" class="hidden bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-semibold rounded-xl p-3 flex items-start gap-2">
+          <i class="fa-solid fa-triangle-exclamation text-rose-400 mt-0.5"></i>
+          <span class="flex-1"></span>
         </div>
         <button type="submit" id="btnSubmitLogin" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 text-white py-3 rounded-xl font-bold text-xs hover:opacity-95 transition shadow-lg shadow-emerald-500/30">
           Log In Karein →
@@ -2139,7 +2147,23 @@
       if (appShell) appShell.classList.remove('hidden');
     }
 
+    function showAuthError(boxId, msg) {
+      const box = document.getElementById(boxId);
+      if (!box) return;
+      const span = box.querySelector('span');
+      if (span) span.innerText = msg;
+      box.classList.remove('hidden');
+    }
+
+    function clearAuthErrors() {
+      ['loginErrorBox', 'regErrorBox'].forEach(id => {
+        const box = document.getElementById(id);
+        if (box) box.classList.add('hidden');
+      });
+    }
+
     function switchAuthMode(mode) {
+      clearAuthErrors();
       const formReg = document.getElementById('formRegister');
       const formLog = document.getElementById('formLogin');
       const tabReg = document.getElementById('authTabRegister');
@@ -2171,6 +2195,7 @@
     // Handle Registration
     async function handleRegister(e) {
       e.preventDefault();
+      clearAuthErrors();
       const name = document.getElementById('regName').value.trim();
       const phone = document.getElementById('regPhone') ? document.getElementById('regPhone').value.trim() : '';
       const email = document.getElementById('regEmail') ? document.getElementById('regEmail').value.trim() : '';
@@ -2186,7 +2211,9 @@
         const data = await res.json();
 
         if (!res.ok) {
-          alert(data.error || (currentLang === 'en' ? 'Registration failed. Please try again.' : 'Registration mein masla aya. Dobara koshish karein.'));
+          const errMsg = data.error || (currentLang === 'en' ? 'Registration failed. Please try again.' : 'Registration mein masla aya. Dobara koshish karein.');
+          showAuthError('regErrorBox', errMsg);
+          alert(errMsg);
           return;
         }
 
@@ -2211,13 +2238,16 @@
         }
 
       } catch (err) {
-        alert(currentLang === 'en' ? "Registration error. Please try again." : "Registration mein masla aya. Dobara koshish karein.");
+        const errMsg = currentLang === 'en' ? "Registration error. Please try again." : "Registration mein masla aya. Dobara koshish karein.";
+        showAuthError('regErrorBox', errMsg);
+        alert(errMsg);
       }
     }
 
     // Handle Login
     async function handleLogin(e) {
       e.preventDefault();
+      clearAuthErrors();
       const username = document.getElementById('loginUsername').value.trim();
       const password = document.getElementById('loginPassword').value.trim();
       const btn = document.getElementById('btnSubmitLogin');
@@ -2236,7 +2266,9 @@
         const data = await res.json();
 
         if (!res.ok) {
-          alert(data.error || (currentLang === 'en' ? 'Login failed' : 'Log in fail ho gaya'));
+          const errMsg = data.error || (currentLang === 'en' ? 'Login failed' : 'Log in fail ho gaya');
+          showAuthError('loginErrorBox', errMsg);
+          alert(errMsg);
           return;
         }
 
@@ -2257,7 +2289,9 @@
           }
         }
       } catch (err) {
-        alert(currentLang === 'en' ? "Login error. Please try again." : "Log in mein masla aya. Dobara koshish karein.");
+        const errMsg = currentLang === 'en' ? "Login error. Please try again." : "Log in mein masla aya. Dobara koshish karein.";
+        showAuthError('loginErrorBox', errMsg);
+        alert(errMsg);
       } finally {
         if (btn) {
           btn.disabled = false;
